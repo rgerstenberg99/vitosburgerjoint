@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vito's Burger Joint | Birmingham, AL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Inter:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #1A1A1A;
+      --red: #E02020;
+      --cream: #F5EDD6;
+      --mustard: #F5C518;
+      --dark-red: #A81515;
+      --mid: #2C2C2C;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--cream); font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1.6; }
+
+    /* ── NAV ── */
+    nav { position: sticky; top: 0; z-index: 100; background: var(--black); border-bottom: 3px solid var(--red); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 60px; }
+    .nav-logo { font-family: 'Boogaloo', cursive; font-size: 1.5rem; color: var(--mustard); text-decoration: none; }
+    .nav-logo span { color: var(--red); }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: var(--cream); text-decoration: none; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    nav ul a:hover { color: var(--mustard); }
+
+    /* ── HERO ── */
+    #home {
+      position: relative; width: 100%; height: 100vh;
+      overflow: hidden; background: #000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    /* ── DINER SCENE ── */
+    .diner-scene {
+      position: absolute; inset: 0;
+      opacity: 0;
+      animation: sceneAppear 0.05s steps(1) 0.2s forwards;
+    }
+    @keyframes sceneAppear { to { opacity: 1; } }
+
+    /* FLICKER MASK — covers everything, strobes off then stays off */
+    .flicker-mask {
+      position: absolute; inset: 0;
+      background: #000;
+      z-index: 60; pointer-events: none;
+      opacity: 1;
+      animation: flickerMask 2.6s steps(1) 0.2s forwards;
+    }
+    @keyframes flickerMask {
+      0%          { opacity: 1; }
+      5%          { opacity: 0; }   /* flash on */
+      9%          { opacity: 1; }   /* off */
+      16%         { opacity: 0; }   /* on */
+      20%         { opacity: 1; }   /* off */
+      26%         { opacity: 0; }   /* on */
+      29%         { opacity: 1; }   /* off */
+      35%         { opacity: 0; }   /* on */
+      38%         { opacity: 0.8; } /* dim */
+      42%         { opacity: 0; }   /* on */
+      47%         { opacity: 0.5; } /* dim */
+      53%         { opacity: 0; }   /* on */
+      58%         { opacity: 0.2; } /* almost on */
+      62%         { opacity: 0; }   /* fully on — stays */
+      100%        { opacity: 0; }
+    }
+
+    /* LIGHT BLOOM — warm ceiling cone, synced to flicker settling */
+    .light-bloom {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 300px 60% at 50% 0%, rgba(255,215,100,0.30) 0%, transparent 68%);
+      pointer-events: none; z-index: 55;
+      opacity: 0;
+      animation: bloomIn 2.6s ease-out 0.2s forwards;
+    }
+    @keyframes bloomIn {
+      0%,4%       { opacity: 0; }
+      5%,8%       { opacity: 0.9; }
+      9%,15%      { opacity: 0; }
+      16%,19%     { opacity: 1; }
+      20%,25%     { opacity: 0; }
+      26%,28%     { opacity: 1; }
+      29%,34%     { opacity: 0; }
+      35%,37%     { opacity: 1; }
+      38%,41%     { opacity: 0.2; }
+      42%,46%     { opacity: 1; }
+      47%,52%     { opacity: 0.5; }
+      53%,57%     { opacity: 1; }
+      58%,61%     { opacity: 0.8; }
+      62%         { opacity: 1; }
+      100%        { opacity: 1; }
+    }
+
+    /* ── WALL (plain dark) ── */
+    .diner-wall {
+      position: absolute; top: 0; left: 0; right: 0; height: 64%;
+      background: #1a1208;
+    }
+    .diner-wall::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(180deg, #4a2e10 0%, #3a1e08 100%);
+    }
+
+    /* ── CHALKBOARD — upper LEFT, framed panel ── */
+    .chalkboard {
+      position: absolute;
+      top: 7%;
+      left: 5%;
+      width: clamp(180px, 28%, 300px);
+      height: clamp(160px, 38%, 260px);
+      background: #1e2e20;
+      border: 6px solid #5a3a18;
+      border-radius: 3px;
+      overflow: hidden;
+      box-shadow: 4px 4px 16px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.06);
+    }
+
+    /* chalk texture */
+    .chalkboard::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.025) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 4px 4px, 7px 7px;
+      background-position: 0 0, 2px 3px;
+    }
+
+    /* inner chalk border */
+    .chalkboard::after {
+      content: '';
+      position: absolute; inset: 8px;
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 1px;
+    }
+
+    /* chalk ledge */
+    .chalk-ledge {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(180deg, #7a5228 0%, #5a3a18 100%);
+      z-index: 2;
+    }
+
+    .chalk-content {
+      position: absolute;
+      inset: 18px 14px 18px 14px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      color: rgba(255,255,255,0.7);
+      font-family: 'Caveat', cursive;
+      gap: 4px;
+    }
+
+    .chalk-heading {
+      font-size: clamp(0.95rem, 2vw, 1.3rem);
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+    }
+
+    .chalk-rule {
+      width: 70%; height: 1px;
+      background: rgba(255,255,255,0.22);
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .chalk-item {
+      font-size: clamp(0.72rem, 1.4vw, 0.98rem);
+      color: rgba(255,255,255,0.58);
+      line-height: 1.5;
+    }
+
+    .chalk-small {
+      font-size: clamp(0.62rem, 1.1vw, 0.8rem);
+      color: rgba(255,255,255,0.38);
+      margin-top: 4px;
+    }
+
+    /* Nails holding the board */
+    .board-nail {
+      position: absolute; width: 8px; height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ddd, #888);
+      z-index: 3;
+    }
+    .board-nail.tl { top: -4px; left: 10px; }
+    .board-nail.tr { top: -4px; right: 10px; }
+
+    /* ── OPEN SIGN — upper RIGHT ── */
+    .open-sign-wrap {
+      position: absolute;
+      top: 0;
+      right: clamp(50px, 10%, 130px);
+      z-index: 15;
+      transform-origin: top center;
+      animation: signSway 4s ease-in-out 3.2s infinite;
+    }
+    @keyframes signSway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50%      { transform: rotate(1.5deg); }
+    }
+
+    .sign-string {
+      width: 2px; height: 32px;
+      background: linear-gradient(180deg, #888 0%, #555 100%);
+      margin: 0 auto; position: relative;
+    }
+    .sign-string::before, .sign-string::after {
+      content: ''; position: absolute;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #999; left: 50%; transform: translateX(-50%);
+    }
+    .sign-string::before { top: -3px; }
+    .sign-string::after  { bottom: -3px; }
+
+    .open-sign {
+      background: #120800;
+      border: 3px solid #b89050;
+      border-radius: 5px;
+      padding: 9px 16px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.7), inset 0 0 0 1px rgba(180,140,80,0.15);
+      opacity: 0;
+      animation: signFlicker 0.9s steps(1) 2.8s forwards;
+    }
+    @keyframes signFlicker {
+      0%   { opacity: 0; }
+      25%  { opacity: 1; }
+      40%  { opacity: 0; }
+      55%  { opacity: 1; }
+      70%  { opacity: 0.3; }
+      85%  { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    .sign-open {
+      font-family: 'Caveat', cursive; font-weight: 600;
+      font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+      color: #ff6030;
+      text-shadow: 0 0 8px #ff5020, 0 0 18px rgba(255,70,10,0.4);
+      display: block; letter-spacing: 0.1em; line-height: 1;
+    }
+    .sign-hours {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(0.6rem, 1vw, 0.8rem);
+      color: rgba(184,144,80,0.8);
+      display: block; margin-top: 4px; letter-spacing: 0.06em;
+    }
+
+    /* ── PENDANT LAMP ── */
+    .lamp-wrap {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      z-index: 10; pointer-events: none;
+    }
+
+    .bulb-halo {
+      position: absolute;
+      top: 68px; left: 50%; transform: translateX(-50%);
+      width: 140px; height: 140px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,215,100,0.38) 0%, transparent 68%);
+      opacity: 0; z-index: 9;
+      animation: haloOn 2.6s ease-out 0.2s forwards;
+    }
+    @keyframes haloOn {
+      0%,53%  { opacity: 0; }
+      62%     { opacity: 1; }
+      65%     { opacity: 0.3; }
+      100%    { opacity: 1; }
+    }
+
+    /* ── COUNTER ── */
+    .diner-counter {
+      position: absolute; bottom: 32%; left: 0; right: 0; height: 13%;
+      background: linear-gradient(180deg, #5a3010 0%, #3a1e08 70%, #2a1405 100%);
+      border-top: 5px solid #c8a070;
+    }
+    .counter-chrome { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(180deg, #e8e8e8 0%, #a0a0a0 50%, #d0d0d0 100%); }
+
+    /* ── FLOOR ── */
+    .diner-floor { position: absolute; bottom: 0; left: 0; right: 0; height: 32%; overflow: hidden; }
+    .floor-tiles {
+      position: absolute; inset: 0;
+      background-image: repeating-conic-gradient(#b8b0a0 0% 25%, #383028 25% 50%);
+      background-size: 56px 56px;
+      transform: perspective(380px) rotateX(54deg);
+      transform-origin: top center;
+      height: 210%; top: -55%;
+    }
+
+    /* Letterbox */
+    .letterbox-top, .letterbox-bottom { position: absolute; left: 0; right: 0; z-index: 20; pointer-events: none; background: #000; }
+    .letterbox-top { top: 0; height: 4vh; }
+    .letterbox-bottom { bottom: 0; height: 4vh; }
+
+    /* ── PLATE ── */
+    .plate-wrap {
+      position: absolute;
+      /* raised — counter is at 32% from bottom, place plate just above it */
+      bottom: 44%;
+      left: 50%; transform: translateX(-50%);
+      z-index: 5;
+    }
+    .plate {
+      width: clamp(190px, 25vw, 270px);
+      height: clamp(38px, 5.5vw, 60px);
+      background: linear-gradient(180deg, #f2f2f2 0%, #d8d8d8 40%, #b0b0b0 100%);
+      border-radius: 50%;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.5);
+      position: relative;
+    }
+    .plate::after { content: ''; position: absolute; top: 15%; left: 8%; right: 8%; height: 38%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 100%); }
+
+    /* ── BURGER STAGE ── */
+    .burger-stage {
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      bottom: 44%;     /* same as plate */
+      z-index: 6;
+      width: clamp(180px, 23vw, 250px);
+    }
+
+    .bl { position: absolute; left: 50%; transform: translateX(-50%); width: 100%; opacity: 0; }
+
+    .bl-bottombun { bottom: 0px;   animation: dropLayer 0.38s cubic-bezier(0.22,1,0.36,1) 2.8s  forwards; }
+    .bl-patty     { bottom: 26px;  animation: dropLayer 0.36s cubic-bezier(0.22,1,0.36,1) 3.15s forwards; }
+    .bl-cheese    { bottom: 54px;  animation: dropLayer 0.34s cubic-bezier(0.22,1,0.36,1) 3.45s forwards; }
+    .bl-tomato    { bottom: 72px;  animation: dropLayer 0.34s cubic-bezier(0.22,1,0.36,1) 3.70s forwards; }
+    .bl-lettuce   { bottom: 90px;  animation: dropLayer 0.34s cubic-bezier(0.22,1,0.36,1) 3.95s forwards; }
+    .bl-topbun    { bottom: 110px; animation: dropTopBun 0.50s cubic-bezier(0.22,1,0.36,1) 4.20s forwards; }
+
+    @keyframes dropLayer {
+      0%   { opacity: 1; transform: translateX(-50%) translateY(-400px) rotate(-5deg); }
+      68%  { transform: translateX(-50%) translateY(7px) rotate(1deg); }
+      84%  { transform: translateX(-50%) translateY(-3px) rotate(0deg); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0px) rotate(0deg); }
+    }
+    @keyframes dropTopBun {
+      0%   { opacity: 1; transform: translateX(-50%) translateY(-440px) rotate(7deg); }
+      60%  { transform: translateX(-50%) translateY(11px) rotate(-2deg); }
+      78%  { transform: translateX(-50%) translateY(-5px) rotate(1deg); }
+      90%  { transform: translateX(-50%) translateY(2px) rotate(0deg); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0px) rotate(0deg); }
+    }
+
+    .bl::after {
+      content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+      width: 80%; height: 8px; border-radius: 50%; background: rgba(245,197,24,0);
+    }
+    .bl-bottombun::after { animation: layerImpact 0.3s ease-out 2.84s 1; }
+    .bl-patty::after     { animation: layerImpact 0.3s ease-out 3.19s 1; }
+    .bl-cheese::after    { animation: layerImpact 0.3s ease-out 3.49s 1; }
+    .bl-tomato::after    { animation: layerImpact 0.3s ease-out 3.74s 1; }
+    .bl-lettuce::after   { animation: layerImpact 0.3s ease-out 3.99s 1; }
+    .bl-topbun::after    { animation: layerImpact 0.4s ease-out 4.26s 1; }
+    @keyframes layerImpact {
+      0%   { background: rgba(245,197,24,0.65); transform: translateX(-50%) scaleX(0.3); }
+      100% { background: rgba(245,197,24,0);    transform: translateX(-50%) scaleX(1.8); }
+    }
+
+    /* ── HERO TEXT — centered vertically in lower portion ── */
+    .hero-text {
+      position: absolute;
+      bottom: 6%;
+      left: 0; right: 0;
+      z-index: 8;
+      text-align: center;
+      padding: 0 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease-out 4.8s forwards;
+    }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .hero-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mustard); margin-bottom: 0.4rem; }
+    .hero-title { font-family: 'Boogaloo', cursive; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 0.95; color: var(--cream); text-shadow: 0 2px 16px rgba(0,0,0,0.95); }
+    .hero-title em { font-style: normal; color: var(--red); display: block; }
+    .hero-sub { font-size: clamp(0.8rem, 1.8vw, 1rem); color: var(--cream); opacity: 0.7; margin: 0.6rem auto 1.2rem; max-width: 380px; }
+    .hero-cta { display: inline-block; background: var(--red); color: #fff; font-family: 'Boogaloo', cursive; font-size: 1.15rem; letter-spacing: 0.05em; padding: 0.6rem 2rem; text-decoration: none; border-radius: 2px; transition: background 0.2s, transform 0.15s; }
+    .hero-cta:hover { background: var(--dark-red); transform: translateY(-2px); }
+
+    .scroll-cue { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); z-index: 9; opacity: 0; animation: fadeUp 0.5s ease-out 5.4s forwards; color: rgba(245,237,214,0.28); font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; }
+    .scroll-cue::after { content: ''; display: block; margin: 5px auto 0; width: 1px; height: 24px; background: rgba(245,237,214,0.18); animation: scrollPulse 2s ease-in-out 5.9s infinite; }
+    @keyframes scrollPulse { 0%,100% { transform:scaleY(1); opacity:0.3; } 50% { transform:scaleY(0.4); opacity:0.7; } }
+
+    /* ── DRIP ── */
+    .drip { width: 100%; overflow: hidden; line-height: 0; }
+    .drip svg { display: block; width: 100%; }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--red); margin-bottom: 0.75rem; }
+    .section-title { font-family: 'Boogaloo', cursive; font-size: clamp(2.2rem, 5vw, 3.5rem); color: var(--cream); line-height: 1.05; margin-bottom: 1.5rem; }
+    #about-wrap { background: var(--mid); }
+    #about { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .about-text p { color: rgba(245,237,214,0.8); margin-bottom: 1rem; font-size: 1.02rem; }
+    .about-stat-row { display: flex; gap: 2rem; margin-top: 2rem; flex-wrap: wrap; }
+    .about-stat { text-align: center; }
+    .about-stat-num { font-family: 'Boogaloo', cursive; font-size: 2.8rem; color: var(--mustard); line-height: 1; }
+    .about-stat-label { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(245,237,214,0.55); margin-top: 0.2rem; }
+    .about-image-block { background: var(--black); border: 3px solid var(--red); border-radius: 3px; padding: 2.5rem; display: flex; flex-direction: column; gap: 1.2rem; }
+    .about-quote { font-family: 'Boogaloo', cursive; font-size: 1.6rem; color: var(--cream); line-height: 1.3; }
+    .about-quote span { color: var(--red); }
+    .about-quote-attr { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mustard); }
+    .hours-block { border-top: 1px solid rgba(245,237,214,0.1); padding-top: 1.2rem; }
+    .hours-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,237,214,0.45); margin-bottom: 0.4rem; }
+    .hours-val { font-family: 'Boogaloo', cursive; font-size: 1.2rem; color: var(--cream); }
+    #menu-wrap { background: var(--black); }
+    .menu-intro { color: rgba(245,237,214,0.7); max-width: 560px; margin-bottom: 3rem; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .menu-card { background: var(--mid); border-left: 4px solid var(--red); padding: 1.5rem; border-radius: 2px; transition: transform 0.2s, border-color 0.2s; }
+    .menu-card:hover { transform: translateY(-3px); border-color: var(--mustard); }
+    .menu-card-tag { display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--red); border: 1px solid rgba(224,32,32,0.35); padding: 0.2rem 0.6rem; border-radius: 2px; margin-bottom: 0.75rem; }
+    .menu-card-name { font-family: 'Boogaloo', cursive; font-size: 1.4rem; color: var(--cream); margin-bottom: 0.4rem; }
+    .menu-card-desc { font-size: 0.88rem; color: rgba(245,237,214,0.65); line-height: 1.5; }
+    .menu-note { margin-top: 2.5rem; background: rgba(245,197,24,0.08); border: 1px solid rgba(245,197,24,0.3); padding: 1.2rem 1.5rem; border-radius: 2px; color: var(--mustard); font-size: 0.9rem; font-weight: 600; }
+    #contact-wrap { background: var(--mid); }
+    #contact { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .contact-block { margin-bottom: 2rem; }
+    .contact-label { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--red); margin-bottom: 0.4rem; }
+    .contact-val { font-family: 'Boogaloo', cursive; font-size: 1.35rem; color: var(--cream); }
+    .contact-val a { color: var(--cream); text-decoration: none; transition: color 0.2s; }
+    .contact-val a:hover { color: var(--mustard); }
+    .social-row { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+    .social-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--black); border: 2px solid var(--red); color: var(--cream); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.65rem 1.4rem; text-decoration: none; border-radius: 2px; transition: background 0.2s, color 0.2s; }
+    .social-btn:hover { background: var(--red); color: #fff; }
+    .map-placeholder { background: var(--black); border: 2px solid rgba(224,32,32,0.3); border-radius: 3px; padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px; }
+    .map-address-big { font-family: 'Boogaloo', cursive; font-size: 2rem; color: var(--cream); line-height: 1.2; margin-bottom: 1rem; }
+    .map-link { display: inline-block; background: var(--red); color: #fff; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.6rem 1.2rem; text-decoration: none; border-radius: 2px; margin-top: 1rem; transition: background 0.2s; }
+    .map-link:hover { background: var(--dark-red); }
+    footer { background: #111; border-top: 3px solid var(--red); text-align: center; padding: 2rem; color: rgba(245,237,214,0.35); font-size: 0.8rem; letter-spacing: 0.05em; }
+    footer span { color: var(--mustard); }
+
+    @media (max-width: 720px) {
+      nav ul { gap: 1rem; } nav ul a { font-size: 0.75rem; }
+      #about { grid-template-columns: 1fr; gap: 2.5rem; }
+      #contact { grid-template-columns: 1fr; gap: 2.5rem; }
+      .chalkboard { left: 3%; width: clamp(140px, 36%, 220px); }
+    }
+    @media (max-width: 480px) { nav ul { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .diner-scene, .flicker-mask, .light-bloom, .open-sign, .bulb-halo,
+      .bl, .hero-text, .scroll-cue { animation: none !important; opacity: 1 !important; }
+      .flicker-mask { display: none; }
+      .bl { transform: translateX(-50%) !important; }
+      .open-sign-wrap { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#home" class="nav-logo">Vito's <span>Burger Joint</span></a>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about-wrap">About</a></li>
+    <li><a href="#menu-wrap">Menu</a></li>
+    <li><a href="#contact-wrap">Contact</a></li>
+  </ul>
+</nav>
+
+<div id="home">
+
+  <!-- DINER SCENE -->
+  <div class="diner-scene">
+
+    <!-- WALL -->
+    <div class="diner-wall"></div>
+
+    <!-- CHALKBOARD — upper left, framed panel -->
+    <div class="chalkboard">
+      <div class="board-nail tl"></div>
+      <div class="board-nail tr"></div>
+      <div class="chalk-content">
+        <div class="chalk-heading">Today's Specials</div>
+        <div class="chalk-rule"></div>
+        <div class="chalk-item">Classic Burger</div>
+        <div class="chalk-item">Deluxe Burger</div>
+        <div class="chalk-item">Patty Melt</div>
+        <div class="chalk-item">Cheesesteak</div>
+        <div class="chalk-rule"></div>
+        <div class="chalk-small">Mon &ndash; Fri &nbsp; 7am &ndash; 2:30pm</div>
+      </div>
+      <div class="chalk-ledge"></div>
+    </div>
+
+    <!-- COUNTER -->
+    <div class="diner-counter"><div class="counter-chrome"></div></div>
+
+    <!-- FLOOR -->
+    <div class="diner-floor"><div class="floor-tiles"></div></div>
+
+    <!-- Warm ceiling light bloom -->
+    <div class="light-bloom"></div>
+  </div>
+
+  <!-- FLICKER MASK (separate from scene so it sits above everything during flicker) -->
+  <div class="flicker-mask"></div>
+
+  <!-- PENDANT LAMP -->
+  <div class="lamp-wrap">
+    <svg width="110" height="112" viewBox="0 0 110 112" xmlns="http://www.w3.org/2000/svg">
+      <line x1="55" y1="0" x2="55" y2="30" stroke="#555" stroke-width="2.5"/>
+      <ellipse cx="55" cy="30" rx="10" ry="4" fill="#444"/>
+      <path d="M22 34 Q55 26 88 34 L78 74 Q55 82 32 74 Z" fill="#2a1e10" stroke="#3e2e1a" stroke-width="1.5"/>
+      <path d="M26 36 Q55 30 84 36 L76 54 Q55 58 34 54 Z" fill="rgba(255,200,100,0.06)"/>
+      <ellipse cx="55" cy="74" rx="24" ry="5" fill="#3a2a14"/>
+      <ellipse cx="55" cy="76" rx="9" ry="10" fill="#ffe8a0"/>
+      <ellipse cx="55" cy="72" rx="6" ry="5"  fill="#fff8d0"/>
+      <path d="M51 78 Q55 72 59 78" fill="none" stroke="#c8a040" stroke-width="1.2"/>
+      <ellipse cx="55" cy="76" rx="7" ry="8" fill="rgba(255,230,120,0.4)"/>
+    </svg>
+  </div>
+  <div class="bulb-halo"></div>
+
+  <!-- OPEN SIGN -->
+  <div class="open-sign-wrap">
+    <div class="sign-string"></div>
+    <div class="open-sign">
+      <span class="sign-open">OPEN</span>
+      <span class="sign-hours">Mon &ndash; Fri &nbsp; 7am &ndash; 2:30pm</span>
+    </div>
+  </div>
+
+  <!-- Letterbox bars -->
+  <div class="letterbox-top"></div>
+  <div class="letterbox-bottom"></div>
+
+  <!-- PLATE -->
+  <div class="plate-wrap"><div class="plate"></div></div>
+
+  <!-- BURGER LAYERS -->
+  <div class="burger-stage">
+
+    <div class="bl bl-bottombun">
+      <svg viewBox="0 0 240 40" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="120" cy="22" rx="108" ry="18" fill="#c07830"/>
+        <ellipse cx="120" cy="16" rx="104" ry="13" fill="#d08840"/>
+        <ellipse cx="120" cy="34" rx="108" ry="9"  fill="#a06020"/>
+        <ellipse cx="95"  cy="14" rx="22"  ry="5"  fill="rgba(255,200,100,0.12)"/>
+      </svg>
+    </div>
+
+    <div class="bl bl-patty">
+      <svg viewBox="0 0 240 38" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="4"  width="220" height="30" rx="10" fill="#3a1e08"/>
+        <rect x="14" y="7"  width="212" height="24" rx="9"  fill="#502a10"/>
+        <rect x="14" y="7"  width="212" height="10" rx="8"  fill="#5a3018"/>
+        <line x1="50"  y1="7"  x2="44"  y2="31" stroke="#2a1005" stroke-width="6" stroke-linecap="round"/>
+        <line x1="92"  y1="7"  x2="86"  y2="31" stroke="#2a1005" stroke-width="6" stroke-linecap="round"/>
+        <line x1="134" y1="7"  x2="128" y2="31" stroke="#2a1005" stroke-width="6" stroke-linecap="round"/>
+        <line x1="176" y1="7"  x2="170" y2="31" stroke="#2a1005" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="90" cy="14" rx="34" ry="6" fill="rgba(255,180,80,0.09)"/>
+      </svg>
+    </div>
+
+    <div class="bl bl-cheese">
+      <svg viewBox="0 0 240 28" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="2" width="232" height="14" rx="3" fill="#f5c518"/>
+        <path d="M4  16 Q0  26  10 28 Q5  18 16 16Z"    fill="#f5c518"/>
+        <path d="M236 16 Q240 26 230 28 Q235 18 224 16Z" fill="#f5c518"/>
+        <path d="M64  16 Q58 26 70 26 Q66 18 76 16Z"     fill="#f5c518"/>
+        <path d="M144 16 Q138 26 150 26 Q146 18 156 16Z" fill="#f5c518"/>
+        <path d="M100 16 Q94 24 106 24 Q102 18 112 16Z"  fill="#f5c518"/>
+        <rect x="8" y="3" width="224" height="5" rx="2" fill="rgba(255,255,200,0.3)"/>
+      </svg>
+    </div>
+
+    <div class="bl bl-tomato">
+      <svg viewBox="0 0 240 24" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10"  y="2" width="220" height="20" rx="6" fill="#c83018"/>
+        <rect x="14"  y="3" width="58"  height="18" rx="5" fill="#d83c22"/>
+        <rect x="82"  y="3" width="60"  height="18" rx="5" fill="#d83c22"/>
+        <rect x="152" y="3" width="58"  height="18" rx="5" fill="#d83c22"/>
+        <ellipse cx="43"  cy="12" rx="6" ry="4" fill="rgba(255,220,180,0.45)"/>
+        <ellipse cx="112" cy="12" rx="6" ry="4" fill="rgba(255,220,180,0.45)"/>
+        <ellipse cx="181" cy="12" rx="6" ry="4" fill="rgba(255,220,180,0.45)"/>
+        <rect x="14" y="4" width="212" height="5" rx="3" fill="rgba(255,120,80,0.15)"/>
+      </svg>
+    </div>
+
+    <div class="bl bl-lettuce">
+      <svg viewBox="0 0 240 28" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="120" cy="18" rx="114" ry="12" fill="#3a8a28"/>
+        <path d="M6 16 Q18 4 32 16 Q42 5 56 16 Q66 5 80 16 Q92 5 106 16 Q118 5 132 16 Q144 5 158 16 Q170 5 184 16 Q196 5 210 16 Q220 5 234 14"
+              fill="none" stroke="#2a7018" stroke-width="4" stroke-linecap="round"/>
+        <path d="M6 18 Q18 8 32 18 Q42 8 56 18 Q66 8 80 18 Q92 8 106 18 Q118 8 132 18 Q144 8 158 18 Q170 8 184 18 Q196 8 210 18 Q220 8 234 16"
+              fill="none" stroke="#50aa38" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="60"  y1="10" x2="60"  y2="26" stroke="rgba(80,180,60,0.3)" stroke-width="1.5"/>
+        <line x1="120" y1="8"  x2="120" y2="26" stroke="rgba(80,180,60,0.3)" stroke-width="1.5"/>
+        <line x1="180" y1="10" x2="180" y2="26" stroke="rgba(80,180,60,0.3)" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="bl bl-topbun">
+      <svg viewBox="0 0 240 96" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="120" cy="88" rx="108" ry="10" fill="#8a5018"/>
+        <ellipse cx="120" cy="58" rx="106" ry="50" fill="#b87028"/>
+        <ellipse cx="120" cy="46" rx="100" ry="42" fill="#c88038"/>
+        <ellipse cx="120" cy="36" rx="90"  ry="34" fill="#d89040"/>
+        <ellipse cx="120" cy="28" rx="76"  ry="26" fill="#e09848"/>
+        <ellipse cx="98"  cy="20" rx="32"  ry="11" fill="rgba(255,255,255,0.15)"/>
+        <ellipse cx="90"  cy="20" rx="8"   ry="4"   fill="#a06828" transform="rotate(-20 90 20)"/>
+        <ellipse cx="118" cy="13" rx="8"   ry="4"   fill="#a06828" transform="rotate(6 118 13)"/>
+        <ellipse cx="144" cy="21" rx="7"   ry="3.5" fill="#a06828" transform="rotate(25 144 21)"/>
+        <ellipse cx="100" cy="10" rx="6"   ry="3"   fill="#a06828" transform="rotate(-10 100 10)"/>
+        <ellipse cx="130" cy="9"  rx="6"   ry="3"   fill="#a06828" transform="rotate(14 130 9)"/>
+        <ellipse cx="74"  cy="30" rx="5"   ry="2.5" fill="#a06828" transform="rotate(-28 74 30)"/>
+      </svg>
+    </div>
+
+  </div>
+
+  <!-- HERO TEXT -->
+  <div class="hero-text">
+    <p class="hero-eyebrow">Lakeview District &nbsp;&middot;&nbsp; Birmingham, AL</p>
+    <h1 class="hero-title">Vito's <em>Burger Joint</em></h1>
+    <p class="hero-sub">Fresh-ground beef. Hand-formed patties. No forks given.</p>
+    <a href="#menu-wrap" class="hero-cta">See the Menu</a>
+  </div>
+
+  <div class="scroll-cue">Scroll</div>
+</div>
+
+<!-- DRIP 1 -->
+<div class="drip">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#2C2C2C" d="M0,0 L0,20 Q60,40 120,20 Q180,0 240,22 Q300,44 360,18 Q420,0 480,24 Q540,44 600,20 Q660,0 720,26 Q780,48 840,20 Q900,0 960,24 Q1020,44 1080,18 Q1140,0 1200,22 Q1260,44 1320,18 Q1380,0 1440,20 L1440,60 L0,60 Z"/>
+  </svg>
+</div>
+
+<!-- ABOUT -->
+<div id="about-wrap">
+  <section id="about">
+    <div class="about-text">
+      <p class="section-eyebrow">Our Story</p>
+      <h2 class="section-title">30+ Years<br>In the Making</h2>
+      <p>Vito and Tricia Rosato spent over three decades building relationships with Birmingham's Lakeview community — first through a beloved franchise, and now through something entirely their own.</p>
+      <p>When the franchise agreement came up for renewal, Vito made a decision: exit the franchise, open under his own name, and finally cook the food his regulars had been asking for all along.</p>
+      <p>Twice a week, Vito heads to Evans Meats &amp; Seafood on Finley to pick up freshly ground beef — seasoned, weighed, and formed into patties right here. Every burger is cooked to order.</p>
+      <div class="about-stat-row">
+        <div class="about-stat"><div class="about-stat-num">30+</div><div class="about-stat-label">Years in Lakeview</div></div>
+        <div class="about-stat"><div class="about-stat-num">8oz</div><div class="about-stat-label">Hand-formed Patties</div></div>
+        <div class="about-stat"><div class="about-stat-num">100%</div><div class="about-stat-label">Family Owned</div></div>
+      </div>
+    </div>
+    <div class="about-image-block">
+      <div class="about-quote"><span>"</span>I've been here so long that I know all of my customers by name.<span>"</span></div>
+      <div class="about-quote-attr">— Vito Rosato, Owner</div>
+      <div class="hours-block">
+        <div class="hours-label">Hours</div>
+        <div class="hours-val">Mon &ndash; Fri &nbsp;&middot;&nbsp; 7:00 AM &ndash; 2:30 PM</div>
+        <div class="hours-val" style="margin-top:0.3rem;color:var(--mustard);font-size:1rem;">+ Every 4th Saturday</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DRIP 2 -->
+<div class="drip">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#1A1A1A" d="M0,0 L0,20 Q70,44 140,18 Q210,0 280,26 Q350,48 420,16 Q490,0 560,28 Q630,48 700,18 Q770,0 840,24 Q910,44 980,18 Q1050,0 1120,26 Q1190,44 1260,18 Q1330,0 1440,22 L1440,60 L0,60 Z"/>
+  </svg>
+</div>
+
+<!-- MENU -->
+<div id="menu-wrap">
+  <section id="menu">
+    <p class="section-eyebrow">What We're Serving</p>
+    <h2 class="section-title">The Menu</h2>
+    <p class="menu-intro">Burgers, Phillys, franks, and more — all made fresh to order. If you don't see what you want, just ask. If Vito's got the ingredients, he'll make it.</p>
+    <div class="menu-grid">
+      <div class="menu-card"><span class="menu-card-tag">Burger</span><div class="menu-card-name">Classic Burger</div><div class="menu-card-desc">Fresh-ground 8oz beef, hand-formed and cooked to order. Simple, perfect, unforgettable.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Burger</span><div class="menu-card-name">Deluxe Burger</div><div class="menu-card-desc">The classic, loaded — bacon, cheese, and all the fixings. A customer favorite from day one.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Burger</span><div class="menu-card-name">Patty Melt</div><div class="menu-card-desc">Grilled beef and melted cheese between toasted bread. "To die for," according to more than one loyal regular.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Philly</span><div class="menu-card-name">Cheesesteak</div><div class="menu-card-desc">A Philly-style cheesesteak done right — savory, saucy, and stacked.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Chicken</span><div class="menu-card-name">Chicken Sandwich</div><div class="menu-card-desc">Crispy chicken, fresh toppings, served the way it should be.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Frank</span><div class="menu-card-name">Franks &amp; Smoked Sausage</div><div class="menu-card-desc">Hot dogs and smoked sausage links — a nod to Vito's roots and a staple of the Lakeview lunch crowd.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Chicken</span><div class="menu-card-name">Chicken Fingers</div><div class="menu-card-desc">Tender, crispy, and ready to dip. A solid move any time of day.</div></div>
+      <div class="menu-card"><span class="menu-card-tag">Breakfast</span><div class="menu-card-name">Breakfast</div><div class="menu-card-desc">Start your morning right. We're open at 7am Monday through Friday — come in hungry.</div></div>
+    </div>
+    <div class="menu-note"><strong>Secret Menu:</strong> Ask about the Big-C Two-Hander and the off-menu burrito. If Vito's got the ingredients, it's yours.</div>
+  </section>
+</div>
+
+<!-- DRIP 3 -->
+<div class="drip">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill="#2C2C2C" d="M0,0 L0,20 Q60,40 120,20 Q180,0 240,22 Q300,44 360,18 Q420,0 480,24 Q540,44 600,20 Q660,0 720,26 Q780,48 840,20 Q900,0 960,24 Q1020,44 1080,18 Q1140,0 1200,22 Q1260,44 1320,18 Q1380,0 1440,20 L1440,60 L0,60 Z"/>
+  </svg>
+</div>
+
+<!-- CONTACT -->
+<div id="contact-wrap">
+  <section id="contact">
+    <div>
+      <p class="section-eyebrow">Find Us</p>
+      <h2 class="section-title">Come<br>Hungry</h2>
+      <div class="contact-block"><div class="contact-label">Address</div><div class="contact-val">3507 6th Ave S<br>Birmingham, AL 35222</div></div>
+      <div class="contact-block"><div class="contact-label">Phone</div><div class="contact-val"><a href="tel:2052549762">(205) 254-9762</a></div></div>
+      <div class="contact-block">
+        <div class="contact-label">Hours</div>
+        <div class="contact-val">Mon &ndash; Fri &nbsp;&middot;&nbsp; 7:00 AM &ndash; 2:30 PM</div>
+        <div class="contact-val" style="font-size:1rem;color:var(--mustard);margin-top:0.25rem;">+ Every 4th Saturday</div>
+      </div>
+      <div class="social-row">
+        <a href="https://www.facebook.com/profile.php?id=61583356374932" target="_blank" rel="noopener" class="social-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Facebook
+        </a>
+        <a href="https://www.instagram.com/vitosburgerjoint/" target="_blank" rel="noopener" class="social-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          Instagram
+        </a>
+      </div>
+    </div>
+    <div class="map-placeholder">
+      <div>
+        <div class="contact-label">Lakeview District</div>
+        <div class="map-address-big">3507 6th Ave S<br>Birmingham<br>AL 35222</div>
+        <p style="color:rgba(245,237,214,0.55);font-size:0.88rem;">Located in the heart of Lakeview, in the former Sneaky Pete's space next to Carlile's Barbecue on 6th Avenue South.</p>
+      </div>
+      <a href="https://maps.google.com/?q=3507+6th+Ave+S+Birmingham+AL+35222" target="_blank" rel="noopener" class="map-link">Open in Google Maps &rarr;</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>&copy; 2025 <span>Vito's Burger Joint</span> &nbsp;&middot;&nbsp; 3507 6th Ave S, Birmingham, AL &nbsp;&middot;&nbsp; (205) 254-9762</p>
+  <p style="margin-top:0.5rem;">Family-owned &nbsp;&middot;&nbsp; No forks given</p>
+</footer>
+
+</body>
+</html>
